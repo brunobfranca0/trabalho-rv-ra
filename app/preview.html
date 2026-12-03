@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Casa RA – 3D</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+  <!-- Exportador glTF (mesma versão do three.js usada pelo A-Frame 1.3.0) e model-viewer para a RA sem marcador -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.137.0/examples/js/exporters/GLTFExporter.js"></script>
+  <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+  <script src="casa.js"></script>
+</head>
+<body>
+  <!-- Versão sem câmera: personalize a casa aqui e use "📱 No meu ambiente" para vê-la em RA sem marcador -->
+  <a id="voltar" href="index.html" aria-label="Voltar ao início">‹ Início</a>
+  <div id="status">Arraste para olhar · toque na casa</div>
+  <div id="aviso"></div>
+
+  <div id="controles">
+    <button data-acao="parede">🎨 Paredes</button>
+    <button data-acao="telhado">🏠 Telhado</button>
+    <button data-acao="porta">🚪 Porta</button>
+    <button data-acao="noite">🌙 Noite</button>
+    <button data-acao="girar-esq">⟲</button>
+    <button data-acao="girar-dir">⟳</button>
+    <button data-acao="giro-auto">🔄</button>
+    <button data-acao="menor">−</button>
+    <button data-acao="maior">+</button>
+    <button data-acao="ambiente" class="destaque">📱 No meu ambiente</button>
+  </div>
+
+  <div id="ambiente" role="dialog" aria-label="Casa no seu ambiente">
+    <button id="fechar-ambiente" aria-label="Fechar">✕</button>
+    <model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor"
+                  camera-controls auto-rotate shadow-intensity="1" exposure="1.1" alt="Maquete da casa">
+      <button slot="ar-button" class="botao-ar">📱 Colocar no meu ambiente</button>
+    </model-viewer>
+    <p id="ambiente-aviso"></p>
+  </div>
+
+  <a-scene vr-mode-ui="enabled: false" background="color: #dfe9f3"
+           cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .clickable">
+    <a-entity light="type: ambient; intensity: 0.7" data-luz-dia="0.7" data-luz-noite="0.15"></a-entity>
+    <a-entity light="type: directional; intensity: 0.8" position="1 2 1" data-luz-dia="0.8" data-luz-noite="0.05"></a-entity>
+
+    <!-- "Mesa" e marcador desenhado, para lembrar o cenário real -->
+    <a-box width="3" depth="2" height="0.05" position="0 0.475 -1.6" color="#a1887f"></a-box>
+    <a-plane width="1" height="1" rotation="-90 0 0" position="0 0.502 -1.6" color="#ffffff"></a-plane>
+
+    <a-entity casa position="0 0.5 -1.6" scale="0.9 0.9 0.9"></a-entity>
+
+    <!-- O "rig" inclina a câmera para baixo (look-controls ignora a rotação da própria câmera) -->
+    <a-entity id="rig" position="0 1.35 -0.1" rotation="-32 0 0">
+      <a-entity camera look-controls="touchEnabled: true" wasd-controls position="0 0 0"></a-entity>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    ligarControles();
+    // Celular em pé: o campo de visão horizontal fica estreito e a casa saía cortada.
+    // Afasta a câmera conforme a proporção da tela para a casa inteira caber.
+    function enquadrar() {
+      const proporcao = window.innerWidth / window.innerHeight;
+      const recuo = proporcao < 1 ? Math.min(1.6, (1 / proporcao - 1) * 1.1) : 0;
+      document.getElementById('rig').object3D.position.set(0, 1.35 + recuo * 0.62, -0.1 + recuo);
+    }
+    document.querySelector('a-scene').addEventListener('loaded', enquadrar);
+    window.addEventListener('resize', enquadrar);
+  </script>
+</body>
+</html>
